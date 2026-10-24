@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+/* Meadow design tokens (see DESIGN.md) */
+@theme {
+  --color-deep-ink: #130e30;
+  --color-hi-yellow: #ffe228;
+  --color-moss-green: #59e25d;
+  --color-fuchsia: #e261e5;
+  --color-slate: #5f5c6e;
+  --color-canvas: #f9fbf2;
+  --color-soft-meadow: #eff2e5;
+  --color-charcoal: #222222;
+}
+
+@theme inline {
+  --font-hedvig: var(--ff-hedvig);
+  --font-inter: var(--ff-inter);
+  --font-sans: var(--ff-inter);
+}
+
+html,
+body {
+  background: var(--color-canvas);
+  color: var(--color-deep-ink);
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--ff-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.meadow {
+  font-feature-settings: "ss01" on, "cv11" on;
+  letter-spacing: -0.01em;
+  background: var(--color-canvas);
+  color: var(--color-deep-ink);
+}
+
+.meadow :focus-visible {
+  outline: 3px solid var(--color-deep-ink);
+  outline-offset: 3px;
+}
+
+/* focus ring needs to be visible on the dark template block too */
+.meadow .on-dark :focus-visible {
+  outline-color: var(--color-canvas);
+}
+
+.meadow ::selection {
+  background: var(--color-hi-yellow);
+  color: var(--color-deep-ink);
+}
+
+/*
+  Script segment kinds. The palette allows only yellow and navy in the interface, so the five kinds
+  differ by fill, outline style and underline as well as colour (never colour alone).
+*/
+.k-hook {
+  background: #ffe228;
+  color: #130e30;
+}
+.k-rehook {
+  background: color-mix(in srgb, #ffe228 40%, #f9fbf2);
+  color: #130e30;
+  border: 1px dashed #130e30;
+}
+.k-body {
+  background: #fff;
+  color: #130e30;
+  border: 1px solid color-mix(in srgb, #130e30 30%, transparent);
+}
+.k-cta {
+  background: #130e30;
+  color: #fff;
+}
+.k-other {
+  background: transparent;
+  color: #130e30;
+  border: 1px dashed color-mix(in srgb, #130e30 50%, transparent);
+}
+
+/* Highlighter stroke that sweeps across each wrapped line of the script */
+.hl {
+  background-image: linear-gradient(var(--hl), var(--hl));
+  background-repeat: no-repeat;
+  background-size: 0% 88%;
+  background-position: 0 60%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0.05em 0.3em;
+  border-radius: 0.4em;
+  animation: sweep 0.8s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+.hl-hook {
+  --hl: #ffe228;
+}
+.hl-rehook {
+  --hl: color-mix(in srgb, #ffe228 45%, #eff2e5);
+  text-decoration: underline dotted 2px;
+  text-underline-offset: 5px;
+}
+.hl-body {
+  --hl: color-mix(in srgb, #130e30 11%, #eff2e5);
+}
+.hl-cta {
+  --hl: color-mix(in srgb, #130e30 20%, #eff2e5);
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+.hl-other {
+  --hl: transparent;
+  text-decoration: underline dashed 1px;
+  text-underline-offset: 5px;
+}
+
+@keyframes sweep {
+  to {
+    background-size: 100% 88%;
+  }
+}
+
+.rise {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* organic blobs drift gently; transform only */
+.blob {
+  transform-origin: center;
+  animation: drift 16s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes drift {
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hl,
+  .rise,
+  .blob {
+    animation: none;
+  }
+  .hl {
+    background-size: 100% 88%;
+  }
+  .rise {
+    opacity: 1;
+    transform: none;
+  }
+}

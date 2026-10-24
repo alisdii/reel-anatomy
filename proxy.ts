@@ -38,8 +38,14 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && !isPublic(pathname)) {
     if (isApi) return Response.json({ error: "Please log in to use this." }, { status: 401 });
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
+    url.search = "";
+    if (pathname === "/") {
+      // First-time visitors land on the About page; it links to log in / sign up.
+      url.pathname = "/about";
+    } else {
+      url.pathname = "/login";
+      url.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
+    }
     return NextResponse.redirect(url);
   }
 

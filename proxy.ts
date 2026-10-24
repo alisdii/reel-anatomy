@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 
-// Pages anyone can open. Everything else (the tool and the /api routes) needs a signed-in user.
+// Pages anyone can open (the home page is About). Everything else (the tool at /app and the /api routes) needs a signed-in user.
 const PUBLIC = ["/about", "/login", "/signup", "/auth"];
-const isPublic = (path: string) => PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
+const isPublic = (path: string) => path === "/" || PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -38,20 +38,14 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && !isPublic(pathname)) {
     if (isApi) return Response.json({ error: "Please log in to use this." }, { status: 401 });
     const url = request.nextUrl.clone();
-    url.search = "";
-    if (pathname === "/") {
-      // First-time visitors land on the About page; it links to log in / sign up.
-      url.pathname = "/about";
-    } else {
-      url.pathname = "/login";
-      url.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
-    }
+    url.pathname = "/login";
+    url.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
 
   if (signedIn && (pathname === "/login" || pathname === "/signup")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/app";
     url.search = "";
     return NextResponse.redirect(url);
   }

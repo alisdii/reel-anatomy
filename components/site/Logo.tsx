@@ -15,7 +15,7 @@ export function LogoMark({ size = 34 }: { size?: number }) {
 
 export default function Logo() {
   return (
-    <Link href="/about" className="flex shrink-0 items-center gap-1.5 rounded-full py-2 pr-1 sm:gap-2.5 sm:pr-2" aria-label="Reel Anatomy, About">
+    <Link href="/" className="flex shrink-0 items-center gap-1.5 rounded-full py-2 pr-1 sm:gap-2.5 sm:pr-2" aria-label="Reel Anatomy, About">
       <LogoMark />
       <span className="whitespace-nowrap font-hedvig text-[19px] leading-none tracking-[-0.01em] sm:text-[22px]">reel anatomy</span>
     </Link>

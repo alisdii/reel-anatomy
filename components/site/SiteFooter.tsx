@@ -8,12 +8,12 @@ export default function SiteFooter() {
         <Logo />
         <ul className="flex flex-wrap gap-x-2 text-[14px] font-medium">
           <li>
-            <Link href="/about" className="inline-block rounded-full px-3 py-3 hover:bg-soft-meadow">
+            <Link href="/" className="inline-block rounded-full px-3 py-3 hover:bg-soft-meadow">
               About
             </Link>
           </li>
           <li>
-            <Link href="/" className="inline-block rounded-full px-3 py-3 hover:bg-soft-meadow">
+            <Link href="/app" className="inline-block rounded-full px-3 py-3 hover:bg-soft-meadow">
               Open the app
             </Link>
           </li>

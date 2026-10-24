@@ -19,7 +19,7 @@ export default async function SiteNav({ current }: { current?: "about" | "app" |
       <nav aria-label="Main" className="flex items-center justify-between gap-2 rounded-full bg-soft-meadow py-1.5 pl-3 pr-1.5 sm:pl-6">
         <Logo />
         <div className="flex items-center gap-1">
-          <Link href="/about" className={`hidden sm:inline-block ${link(current === "about")}`} aria-current={current === "about" ? "page" : undefined}>
+          <Link href="/" className={`hidden sm:inline-block ${link(current === "about")}`} aria-current={current === "about" ? "page" : undefined}>
             About
           </Link>
           {user ? (
@@ -30,7 +30,7 @@ export default async function SiteNav({ current }: { current?: "about" | "app" |
                   Log out
                 </button>
               </form>
-              <Link href="/" aria-current={current === "app" ? "page" : undefined} className={dark}>
+              <Link href="/app" aria-current={current === "app" ? "page" : undefined} className={dark}>
                 Open<span className="hidden sm:inline">&nbsp;the</span>&nbsp;app
               </Link>
             </>

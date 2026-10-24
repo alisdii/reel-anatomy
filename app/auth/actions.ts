@@ -85,7 +85,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   }
 
   // Email confirmation off: Supabase signs them in straight away.
-  if (data.session) redirect("/");
+  if (data.session) redirect("/app");
   return { checkEmail: email, values: {} };
 }
 

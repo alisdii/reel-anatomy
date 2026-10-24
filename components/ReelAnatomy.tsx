@@ -2,10 +2,11 @@
 
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import type { Breakdown, SegmentKind } from "@/lib/breakdown";
+import type { Usage } from "@/lib/usage";
 
 type Stage = "idle" | "transcribing" | "analyzing" | "done" | "error";
 
-type Result = {
+export type Result = {
   id?: string;
   url: string;
   transcript: string;
@@ -76,7 +77,7 @@ function hostOf(url: string) {
 
 const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 
-export default function ReelAnatomy() {
+export default function ReelAnatomy({ initialUsage, restricted }: { initialUsage: Usage | null; restricted: boolean }) {
   const [url, setUrl] = useState("");
   const [stage, setStage] = useState<Stage>("idle");
   const [error, setError] = useState("");
@@ -85,6 +86,7 @@ export default function ReelAnatomy() {
   const [historyError, setHistoryError] = useState("");
   const [saveWarning, setSaveWarning] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [usage, setUsage] = useState(initialUsage);
 
   async function refreshHistory() {
     try {
@@ -128,12 +130,19 @@ export default function ReelAnatomy() {
   }
 
   const busy = stage === "transcribing" || stage === "analyzing";
+  const remaining = usage && usage.limit !== null ? Math.max(0, usage.limit - usage.used) : null;
+  const outOfUses = remaining === 0 || restricted;
 
   async function analyze(base: Result) {
     setStage("analyzing");
     setError("");
     try {
-      const { breakdown, model, history: saved } = await post<{ breakdown: Breakdown; model: string; history: "saved" | "failed" | "off" }>(
+      const { breakdown, model, history: saved, usage: next } = await post<{
+        breakdown: Breakdown;
+        model: string;
+        history: "saved" | "failed" | "off";
+        usage: Usage | null;
+      }>(
         "/api/breakdown",
         { transcript: base.transcript, url: base.url, lang: base.lang }
       );
@@ -141,6 +150,7 @@ export default function ReelAnatomy() {
       setResult(full);
       setStage("done");
       setSaveWarning(saved === "failed");
+      if (next) setUsage(next);
       if (saved === "saved") refreshHistory();
     } catch (err) {
       setError((err as Error).message);
@@ -150,7 +160,7 @@ export default function ReelAnatomy() {
 
   async function dissect(e: FormEvent) {
     e.preventDefault();
-    if (!url.trim() || busy) return;
+    if (!url.trim() || busy || outOfUses) return;
     setError("");
     setSaveWarning(false);
     setResult(null);
@@ -204,8 +214,10 @@ export default function ReelAnatomy() {
           />
           <button
             type="submit"
-            disabled={busy}
-            className="min-h-12 shrink-0 rounded-full bg-hi-yellow px-7 py-3 text-base font-medium text-deep-ink transition-[filter] duration-200 hover:brightness-95 disabled:cursor-wait disabled:opacity-70"
+            disabled={busy || outOfUses}
+            className={`min-h-12 shrink-0 rounded-full bg-hi-yellow px-7 py-3 text-base font-medium text-deep-ink transition-[filter] duration-200 hover:brightness-95 disabled:opacity-70 ${
+              busy ? "disabled:cursor-wait" : "disabled:cursor-not-allowed"
+            }`}
           >
             {busy ? "Working…" : "Break it down"}
           </button>
@@ -213,6 +225,22 @@ export default function ReelAnatomy() {
         <p className="mt-3 text-[14px] text-slate">
           Public Instagram, TikTok, YouTube, X and Facebook links work. Only spoken words are analyzed.
         </p>
+        {restricted ? (
+          <p role="status" className="mt-3 inline-flex min-h-9 items-center rounded-full bg-deep-ink px-4 py-1.5 text-[14px] font-medium text-white">
+            Your account is restricted, so you can&apos;t run new breakdowns. Your history is still here.
+          </p>
+        ) : remaining !== null && usage?.limit != null && (
+          <p
+            role="status"
+            className={`mt-3 inline-flex min-h-9 items-center gap-2 rounded-full px-4 py-1.5 text-[14px] font-medium ${
+              outOfUses ? "bg-deep-ink text-white" : "bg-soft-meadow"
+            }`}
+          >
+            {outOfUses
+              ? `You've used all ${usage.limit} of your breakdowns. Ask an admin if you need more.`
+              : `${remaining} of ${usage.limit} breakdown${usage.limit === 1 ? "" : "s"} left`}
+          </p>
+        )}
       </form>
 
       {/* Progress */}
@@ -348,7 +376,7 @@ function Step({ n, label, state }: { n: string; label: string; state: "active" |
   );
 }
 
-function Dissection({ result }: { result: Result }) {
+export function Dissection({ result }: { result: Result }) {
   const b = result.breakdown!;
   const total = b.segments.reduce((n, s) => n + s.text.length, 0) || 1;
   const compositionSummary = b.segments

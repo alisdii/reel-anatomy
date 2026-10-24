@@ -3,6 +3,7 @@ import { breakdownScript } from "@/lib/breakdown";
 import { AppError, errorResponse } from "@/lib/errors";
 import { saveBreakdown } from "@/lib/history";
 import { cleanVideoUrl } from "@/lib/supadata";
+import { assertCanUse, errorText, getUsage, recordUse } from "@/lib/usage";
 
 export const maxDuration = 120;
 
@@ -13,6 +14,9 @@ export async function POST(req: Request) {
   try {
     const denied = await guardApi();
     if (denied) return denied;
+    const user = await getCurrentUser();
+    // Checked again here so calling this route directly can't get around the limit.
+    if (user) await assertCanUse(user);
     const { transcript, url, lang } = await req.json();
     if (typeof transcript !== "string" || !transcript.trim()) {
       throw new AppError("No transcript to analyze.", 400);
@@ -21,15 +25,37 @@ export async function POST(req: Request) {
       throw new AppError("That transcript is too long to analyze.", 413);
     }
 
-    const result = await breakdownScript(transcript);
+    const cleanUrl = cleanVideoUrl(String(url ?? ""));
+    const language = typeof lang === "string" ? lang.slice(0, 20) : "unknown";
+    let result;
+    try {
+      result = await breakdownScript(transcript);
+    } catch (err) {
+      if (user) {
+        await recordUse({ userId: user.id, url: cleanUrl, status: "error", lang: language, transcript, error: errorText(err) });
+      }
+      throw err;
+    }
+    // Only a finished breakdown uses up one of the user's breakdowns.
+    if (user) {
+      await recordUse({
+        userId: user.id,
+        url: cleanUrl,
+        status: "ok",
+        model: result.model,
+        lang: language,
+        transcript,
+        breakdown: result.breakdown,
+      });
+    }
 
     // Save to the signed-in user's history. A failed save must never lose the breakdown they just waited for.
     let history: "saved" | "failed" | "off" = "off";
-    if (await getCurrentUser()) {
+    if (user) {
       try {
         await saveBreakdown({
-          url: cleanVideoUrl(String(url ?? "")),
-          lang: typeof lang === "string" ? lang.slice(0, 20) : "unknown",
+          url: cleanUrl,
+          lang: language,
           transcript,
           breakdown: result.breakdown,
           model: result.model,
@@ -40,7 +66,8 @@ export async function POST(req: Request) {
         history = "failed";
       }
     }
-    return Response.json({ ...result, history });
+    const usage = user ? await getUsage(user).catch(() => null) : null;
+    return Response.json({ ...result, history, usage });
   } catch (err) {
     return errorResponse(err);
   }

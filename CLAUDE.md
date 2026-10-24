@@ -7,6 +7,14 @@ No web app: Claude runs the scripts here and does the analysis.
 - Node 20.6+ (scripts load keys with `node --env-file=.env`)
 - Keys live in `.env` (git-ignored). See `.env.example`. Never print or commit them.
 
+## Admin & usage limits
+- Database: run `supabase/admin.sql` after `schema.sql` and `history.sql`.
+- Roles live in `profiles.role` (`owner` / `admin` / `user`). Set one with `npm run set-role -- <email> <role>`.
+- Each finished breakdown is logged in `usage_events`; users stop at `profiles.usage_limit` (null = unlimited, admins always unlimited).
+- `/admin` (admins only): Overview (credits, usage chart, top users, activity) and Users (per-user details, every reel
+  and the result they got, limit, CRM status/tags/notes). Only the owner can make admins or delete accounts; admins can
+  restrict users (`profiles.suspended_at`). Test accounts: `npm run test-users -- [count] [limit]`.
+
 ## Script breakdown
 
 When the user asks to break down a reel/video (gives a link):

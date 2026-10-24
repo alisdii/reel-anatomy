@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { signOut } from "@/app/auth/actions";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, isAdmin } from "@/lib/auth";
 import Logo from "./Logo";
 
 // Pill nav on Soft Meadow. The yellow button is reserved for the main action on each page
 // (one per viewport), so the nav's own actions are dark or plain.
-export default async function SiteNav({ current }: { current?: "about" | "app" | "login" | "signup" }) {
+export default async function SiteNav({ current }: { current?: "about" | "app" | "login" | "signup" | "admin" }) {
   const user = await getCurrentUser();
   const link = (active: boolean) =>
     `rounded-full px-2.5 py-3 text-[15px] sm:px-4 sm:text-base font-medium transition-colors duration-200 hover:bg-canvas ${
@@ -25,6 +25,11 @@ export default async function SiteNav({ current }: { current?: "about" | "app" |
           {user ? (
             <>
               {user.firstName && <span className="hidden px-2 text-[14px] text-slate md:inline">Hi, {user.firstName}</span>}
+              {isAdmin(user.role) && (
+                <Link href="/admin" className={link(current === "admin")} aria-current={current === "admin" ? "page" : undefined}>
+                  Admin
+                </Link>
+              )}
               <form action={signOut}>
                 <button type="submit" className={link(false)}>
                   Log out

@@ -11,9 +11,10 @@ No web app: Claude runs the scripts here and does the analysis.
 - Database: run `supabase/admin.sql` after `schema.sql` and `history.sql`.
 - Roles live in `profiles.role` (`owner` / `admin` / `user`). Set one with `npm run set-role -- <email> <role>`.
 - Each finished breakdown is logged in `usage_events`; users stop at `profiles.usage_limit` (null = unlimited, admins always unlimited).
-- `/admin` (admins only): Overview (credits, usage chart, top users, activity) and Users (per-user details, every reel
+- `/admin` (admins only, own sign-in at `/admin/login`, not linked from the main site): Overview (credits, usage chart, top users, activity) and Users (per-user details, every reel
   and the result they got, limit, CRM status/tags/notes). Only the owner can make admins or delete accounts; admins can
   restrict users (`profiles.suspended_at`). Test accounts: `npm run test-users -- [count] [limit]`.
+- `/settings` (any signed-in user): profile, credits, change email/password, delete own account, full reel history.
 
 ## Script breakdown
 

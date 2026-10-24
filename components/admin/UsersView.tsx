@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Download, Search } from "lucide-react";
 import type { AdminUserRow } from "@/lib/admin";
 import { filterUsers, type Filters } from "@/lib/admin-filters";
-import { AccountBadge, Avatar, Card, day, PageHeading, Progress } from "./ui";
+import { AccountBadge, Avatar, Card, day, PageHeading, Progress } from "@/components/dashboard/ui";
 
 export default function UsersView({
   users,

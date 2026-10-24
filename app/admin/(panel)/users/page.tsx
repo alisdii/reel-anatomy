@@ -1,5 +1,5 @@
 import UsersView from "@/components/admin/UsersView";
-import { LoadError } from "@/components/admin/ui";
+import { LoadError } from "@/components/dashboard/ui";
 import { listUsersWithUsage } from "@/lib/admin";
 import { readFilters } from "@/lib/admin-filters";
 import { requireAdmin } from "@/lib/auth";

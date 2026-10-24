@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Ban, Gauge, Sparkles, Users } from "lucide-react";
 import type { ActivityEvent, AdminUserRow } from "@/lib/admin";
 import UsageChart, { type DayPoint } from "./UsageChart";
-import { AccountBadge, ago, Avatar, Card, CardBody, CardHeader, hostOf, PageHeading, Progress, StatCard } from "./ui";
+import { AccountBadge, ago, Avatar, Card, CardBody, CardHeader, hostOf, PageHeading, Progress, StatCard } from "@/components/dashboard/ui";
 
 const CHART_DAYS = 14;
 const dayKey = (d: Date) => d.toISOString().slice(0, 10);

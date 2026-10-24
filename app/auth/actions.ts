@@ -1,10 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/auth";
 import type { AuthState } from "@/lib/auth-types";
 import { isAuthConfigured } from "@/lib/supabase/config";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, loginSchema, signupSchema } from "@/lib/validation";
 
@@ -12,13 +12,6 @@ const NOT_CONFIGURED =
   "Login isn't set up yet. Add your Supabase keys to the .env file and restart the app (see supabase/schema.sql).";
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "");
-
-async function siteUrl() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 export async function signIn(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const values = { email: text(formData, "email") };

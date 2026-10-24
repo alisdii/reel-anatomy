@@ -3,10 +3,7 @@
 import { useState } from "react";
 import { changeRestriction, changeRole, removeAccount } from "@/app/admin/actions";
 import type { Role } from "@/lib/auth";
-import { button, Feedback, input, useForm } from "./Forms";
-
-const outline =
-  "min-h-11 shrink-0 rounded-full border border-deep-ink/25 bg-white px-4 text-[14px] font-medium transition-colors duration-200 hover:bg-deep-ink hover:text-white disabled:opacity-70";
+import { button, Feedback, input, outline, useForm } from "@/components/dashboard/form-kit";
 
 function RoleForm({ userId, role }: { userId: string; role: Role }) {
   const [state, action, pending] = useForm(changeRole);

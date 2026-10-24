@@ -2,8 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthConfigured, supabaseKey, supabaseUrl } from "@/lib/supabase/config";
 
-// Pages anyone can open (the home page is About). Everything else (the tool at /app and the /api routes) needs a signed-in user.
-const PUBLIC = ["/about", "/login", "/signup", "/auth"];
+// Pages anyone can open (the home page is About). Everything else (the tool at /app, settings, admin and the /api routes) needs a signed-in user.
+const PUBLIC = ["/about", "/login", "/signup", "/auth", "/admin/login"];
 const isPublic = (path: string) => path === "/" || PUBLIC.some((p) => path === p || path.startsWith(`${p}/`));
 
 export async function proxy(request: NextRequest) {
@@ -38,7 +38,8 @@ export async function proxy(request: NextRequest) {
   if (!signedIn && !isPublic(pathname)) {
     if (isApi) return Response.json({ error: "Please log in to use this." }, { status: 401 });
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    // The admin panel has its own sign-in page, separate from the main site's.
+    url.pathname = pathname.startsWith("/admin") ? "/admin/login" : "/login";
     url.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }

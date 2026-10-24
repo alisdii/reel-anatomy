@@ -7,7 +7,7 @@ import { CRM_STATUSES } from "@/lib/admin-filters";
 import { requireAdmin, requireOwner } from "@/lib/auth";
 import { AppError } from "@/lib/errors";
 
-export type FormState = { ok?: boolean; error?: string };
+import type { FormState } from "@/components/dashboard/form-kit";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const field = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();

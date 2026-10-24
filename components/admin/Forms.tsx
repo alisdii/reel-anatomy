@@ -1,33 +1,15 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   createNote,
   removeNote,
   updateLimit,
   updateStatus,
   updateTags,
-  type FormState,
 } from "@/app/admin/actions";
+import { button, Feedback, input, useForm } from "@/components/dashboard/form-kit";
 import type { CrmStatus } from "@/lib/admin";
-
-export type Action = (prev: FormState, formData: FormData) => Promise<FormState>;
-
-export const input = "min-h-11 rounded-full border border-deep-ink/20 bg-white px-4 text-base";
-export const button =
-  "min-h-11 shrink-0 rounded-full bg-deep-ink px-4 text-[14px] font-medium text-white transition-colors duration-200 hover:bg-charcoal disabled:opacity-70";
-
-export function Feedback({ state, pending }: { state: FormState; pending: boolean }) {
-  return (
-    <span aria-live="polite" className="text-[13px] text-slate">
-      {state.error ? <span className="text-deep-ink">{state.error}</span> : state.ok && !pending ? "Saved" : ""}
-    </span>
-  );
-}
-
-export function useForm(action: Action) {
-  return useActionState<FormState, FormData>(action, {});
-}
 
 export function LimitForm({ userId, email, limit }: { userId: string; email: string; limit: number | null }) {
   const [state, action, pending] = useForm(updateLimit);

@@ -1,5 +1,5 @@
 import OverviewView from "@/components/admin/OverviewView";
-import { LoadError } from "@/components/admin/ui";
+import { LoadError } from "@/components/dashboard/ui";
 import { listUsersWithUsage, recentEvents } from "@/lib/admin";
 import { requireAdmin } from "@/lib/auth";
 import { AppError } from "@/lib/errors";

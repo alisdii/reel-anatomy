@@ -14,7 +14,7 @@ export default function SiteFooter() {
           </li>
           <li>
             <Link href="/app" className="inline-block rounded-full px-3 py-3 hover:bg-soft-meadow">
-              Open the app
+              Dashboard
             </Link>
           </li>
         </ul>

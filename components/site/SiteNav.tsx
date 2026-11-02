@@ -28,7 +28,7 @@ export default async function SiteNav({ current }: { current?: "about" | "app" |
                 Settings
               </Link>
               <Link href="/app" aria-current={current === "app" ? "page" : undefined} className={dark}>
-                Open<span className="hidden sm:inline">&nbsp;the</span>&nbsp;app
+                Dashboard
               </Link>
             </>
           ) : (

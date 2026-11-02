@@ -23,9 +23,13 @@ export default async function SiteNav({ current }: { current?: "about" | "app" |
           </Link>
           {user ? (
             <>
-              {user.firstName && <span className="hidden px-2 text-[14px] text-slate md:inline">Hi, {user.firstName}</span>}
-              <Link href="/settings" className={link(current === "settings")} aria-current={current === "settings" ? "page" : undefined}>
-                Settings
+              <Link
+                href="/settings"
+                aria-label={user.firstName ? `Hi, ${user.firstName} (settings)` : "Settings"}
+                aria-current={current === "settings" ? "page" : undefined}
+                className={`max-w-[9rem] truncate sm:max-w-[16rem] ${link(current === "settings")}`}
+              >
+                {user.firstName ? `Hi, ${user.firstName}` : "Settings"}
               </Link>
               <Link href="/app" aria-current={current === "app" ? "page" : undefined} className={dark}>
                 Dashboard
